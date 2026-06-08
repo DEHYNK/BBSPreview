@@ -1,0 +1,135 @@
+@model CarPreviewViewModel
+@{
+    ViewData["Title"] = "BBS Preview";
+}
+
+<!-- ═══ INTRO OVERLAY (окреме вікно поверх всього) ═══ -->
+<div class="intro-overlay" id="introOverlay">
+    <div class="intro-content">
+        <div class="intro-logo">
+            <span class="il-bbs">BBS</span>
+            <span class="il-preview">PREVIEW</span>
+        </div>
+        <p class="intro-desc">
+            Сервіс для примірки дисків BBS на автомобілях.<br/>
+            Оберіть авто та подивіться як виглядатимуть диски.
+        </p>
+        <button class="intro-btn" onclick="enterApp()">
+            Переглянути
+        </button>
+    </div>
+</div>
+
+<!-- ═══ ОСНОВНИЙ ІНТЕРФЕЙС ═══ -->
+<div class="app-shell" id="appShell" style="display:none">
+    <main class="main-layout">
+
+        <!-- LEFT: Preview -->
+        <section class="preview-panel">
+
+            <!-- ВІТАЛЬНИЙ ЕКРАН (показується коли авто не вибрано) -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-content">
+                    <div class="welcome-logo">
+                        <span class="wl-bbs">BBS</span>
+                        <span class="wl-preview">PREVIEW</span>
+                    </div>
+                    <p class="welcome-desc">
+                        Оберіть автомобіль зі списку праворуч,<br/>
+                        щоб розпочати примірку дисків.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ЗОБРАЖЕННЯ (показується коли авто вибрано) -->
+            <img
+                id="carImage"
+                src=""
+                alt="Перегляд"
+                class="car-image"
+                style="display:none"
+                onerror="handleImageError(this)"
+            />
+        </section>
+
+        <!-- RIGHT: Selector Panel -->
+        <aside class="selector-panel">
+
+            <div class="tab-bar">
+                <button class="tab-btn active" data-tab="cars" onclick="switchTab('cars', this)">Авто</button>
+                <button class="tab-btn" data-tab="wheels" onclick="switchTab('wheels', this)">Колеса</button>
+            </div>
+
+            <!-- Cars Tab -->
+            <div id="tab-cars" class="tab-content active">
+                <div class="option-list">
+                    @foreach (var car in Model.Cars)
+                    {
+                        <button
+                            class="option-btn"
+                            data-car="@car.Id"
+                            data-name="@car.DisplayName"
+                            onclick="selectCar('@car.Id', '@car.DisplayName', this)">
+                            <div class="card-img-wrap car-img-wrap">
+                                <img
+                                    src="/images/@(car.Id)_default.png"
+                                    alt="@car.DisplayName"
+                                    class="card-thumb"
+                                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                                <span class="no-img-label" style="display:none;">🚗</span>
+                            </div>
+                            <div class="card-top">
+                                <span class="card-name">@car.DisplayName</span>
+                            </div>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Wheels Tab -->
+            <div id="tab-wheels" class="tab-content">
+                <div class="option-list">
+                    @foreach (var wheel in Model.Wheels)
+                    {
+                        <button
+                            class="option-btn @(wheel.Id == "default" ? "active" : "")"
+                            data-wheel="@wheel.Id"
+                            data-name="@wheel.DisplayName"
+                            onclick="selectWheel('@wheel.Id', '@wheel.DisplayName', this)">
+                            <div class="card-img-wrap wheel-img-wrap">
+                                <img
+                                    src="/images/wheel_@(wheel.Id).png"
+                                    alt="@wheel.DisplayName"
+                                    class="card-thumb"
+                                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                                <span class="no-img-label" style="display:none;">⚙️</span>
+                            </div>
+                            <div class="card-top">
+                                <span class="card-name">@wheel.DisplayName</span>
+                                <span class="card-sub">@wheel.Description</span>
+                            </div>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="panel-footer">
+                <button class="reset-btn" onclick="resetSelection()">↺ Скинути диски</button>
+            </div>
+
+        </aside>
+    </main>
+</div>
+
+<input type="hidden" id="selectedCar" value="" />
+<input type="hidden" id="selectedWheel" value="default" />
+
+<!-- Modal -->
+<div class="modal-overlay" id="noCarModal" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <span class="modal-icon">🚗</span>
+        <div class="modal-title">Спочатку оберіть авто!</div>
+        <div class="modal-text">Щоб приміряти диски, спочатку оберіть автомобіль на вкладці <strong>«Авто»</strong>.</div>
+        <button class="modal-btn" onclick="closeModalAndGoToCars()">Обрати авто</button>
+    </div>
+</div>
